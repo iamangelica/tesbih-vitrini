@@ -1,21 +1,31 @@
-"use client"; // DİKKAT: State ve onClick kullanabilmek için bu satır şart!
+"use client";
 
 import Image from "next/image";
-import { useState } from "react"; // React'ten useState'i çağırıyoruz
+import { useState, useEffect } from "react"; // useEffect'i ekledik!
 
 export default function UrunlerSayfasi() {
-    // Sepetimizdeki ürün sayısını tutan State
     const [sepetSayisi, setSepetSayisi] = useState(0);
 
-    // Butona tıklanınca sayıyı 1 artıran fonksiyon
+    // 1. ADIM: Sayfa ilk açıldığında tarayıcı hafızasına (LocalStorage) bak
+    useEffect(() => {
+        const kayitliSepet = localStorage.getItem("tesbihSepeti");
+        // Eğer hafızada daha önceden kaydedilmiş bir sepet varsa, onu al ve state'e yaz
+        if (kayitliSepet) {
+            setSepetSayisi(parseInt(kayitliSepet));
+        }
+    }, []); // Sondaki boş köşeli parantez: "Bunu sadece sayfa ilk açıldığında 1 kere yap" demek.
+
+    // 2. ADIM: Sepete tıklandığında hem sayıyı artır hem de hafızaya kaydet
     const sepeteEkle = () => {
-        setSepetSayisi(sepetSayisi + 1);
+        const yeniSayi = sepetSayisi + 1;
+        setSepetSayisi(yeniSayi); // Ekranda anında güncelle
+        localStorage.setItem("tesbihSepeti", yeniSayi.toString()); // Tarayıcının hafızasına kalıcı olarak yaz
     };
 
     return (
         <main className="flex min-h-screen flex-col items-center p-24 bg-stone-100">
 
-            {/* Sepet Göstergesi (Sağ üste yaslanmış şık bir sayaç) */}
+            {/* Sepet Göstergesi */}
             <div className="w-full max-w-5xl flex justify-end mb-8">
                 <div className="bg-amber-600 text-white px-6 py-3 rounded-full font-bold shadow-md text-lg">
                     🛒 Sepetim: {sepetSayisi} Ürün
